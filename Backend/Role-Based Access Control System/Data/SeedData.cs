@@ -13,7 +13,6 @@ namespace Role_Based_Access_Control_System.Data
 
             var passwordHasher = new PasswordHasher<User>();
 
-            // --- Seed Roles ---
             if (!context.Roles.Any())
             {
                 context.Roles.AddRange(

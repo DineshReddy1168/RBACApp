@@ -37,7 +37,6 @@ export const AuthProvider = ({ children }) => {
       
       const { token: newToken, user: userData } = response.data;
       
-      // Store in localStorage
       setToken(newToken);
       setUser(userData);
       localStorage.setItem('token', newToken);
