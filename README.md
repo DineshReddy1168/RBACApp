@@ -12,7 +12,6 @@ A **Role-Based Access Control (RBAC)** application featuring a **React frontend*
   - **Admin**: Full access, including user management and content deletion
 - **Content CRUD**: Create, Read, Update, Delete operations
 - **User Management** with role assignment
-- **Responsive UI** with modals and confirmation dialogs
 
 ---
 
@@ -89,9 +88,26 @@ API will run on: https://localhost:7103 (or your configured port)
 
    ```bash
    npm start
-  # or
-  yarn start
+   # or
+   yarn start
   
 App will run at: http://localhost:3000
 
-   
+## Usage
+
+- Login to receive a **JWT token**, stored in React context
+
+- **Admin** users can:
+
+  - Manage all content
+
+  - Assign/update user roles
+
+- **Editors** can:
+
+  - Create and edit content
+
+- **Viewers** can:
+
+  - View content only
+
