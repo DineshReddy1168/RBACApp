@@ -67,7 +67,7 @@ A **Role-Based Access Control (RBAC)** application featuring a **React frontend*
    ```bash
    dotnet run
 
-API will run on: https://localhost:5001 (or your configured port)
+API will run on: https://localhost:7103 (or your configured port)
 
 ### Frontend Setup
 
@@ -78,20 +78,20 @@ API will run on: https://localhost:5001 (or your configured port)
 
 2. Install dependencies
 
-  ```bash
-  npm install
-  # or
-  yarn install
-
+   ```bash
+   npm install
+   # or
+   yarn install
+  
 3. Configure the API base URL in src/context/AuthContext.js
 
 4. Start the React app:
 
-  ```bash
-  npm start
+   ```bash
+   npm start
   # or
   yarn start
-
+  
 App will run at: http://localhost:3000
 
    
