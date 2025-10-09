@@ -10,7 +10,6 @@ A **Role-Based Access Control (RBAC)** application featuring a **React frontend*
   - **Viewer**: Can view content only
   - **Editor**: Can view, create, and edit content
   - **Admin**: Full access, including user management and content deletion
-- **Content CRUD**: Create, Read, Update, Delete operations
 - **User Management** with role assignment
 
 ---
@@ -40,7 +39,7 @@ A **Role-Based Access Control (RBAC)** application featuring a **React frontend*
 - npm or yarn
 - .NET SDK (6.0+ recommended)
 - SQL Server (or compatible)
-- Postman or swagger (optional for API testing)
+- Postman or Swagger (optional for API testing)
 
 ---
 
@@ -92,22 +91,4 @@ API will run on: https://localhost:7103 (or your configured port)
    yarn start
   
 App will run at: http://localhost:3000
-
-## Usage
-
-- Login to receive a **JWT token**, stored in React context
-
-- **Admin** users can:
-
-  - Manage all content
-
-  - Assign/update user roles
-
-- **Editors** can:
-
-  - Create and edit content
-
-- **Viewers** can:
-
-  - View content only
 
