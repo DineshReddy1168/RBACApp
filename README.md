@@ -51,7 +51,7 @@ A **Role-Based Access Control (RBAC)** application featuring a **React frontend*
 
    ```bash
    git clone https://github.com/DineshReddy1168/RBACApp.git
-   cd RBACApp\Backend\Role-Based Access Control System
+   cd RBACApp/Backend/Role-Based Access Control System
    
 2. Configure your database connection string in appsettings.json
 
@@ -72,7 +72,7 @@ API will run on: https://localhost:7103 (or your configured port)
 1. Open a new terminal
 
    ```bash
-   cd RBACApp\Frontend\rolebasedapp
+   cd RBACApp/Frontend/rolebasedapp
 
 2. Install dependencies
 
