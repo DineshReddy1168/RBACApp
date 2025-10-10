@@ -36,11 +36,9 @@ namespace Role_Based_Access_Control_System.Controllers
             };
 
             return Ok(new { token, user = userDto });
-        }
-
+        }   
 
         [HttpPost("register")]
-       // [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Register([FromBody] RegisterRequest req)
         {
             try
