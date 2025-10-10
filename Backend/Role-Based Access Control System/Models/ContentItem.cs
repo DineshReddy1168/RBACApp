@@ -12,10 +12,8 @@ namespace Role_Based_Access_Control_System.Models
         [Required]
         public string Body { get; set; }
         [Required]
-       // [BindNever]
-        public string CreatedBy { get; set; } = string.Empty;
+        public string CreatedBy { get; set; }
         [Required]
-      //  [BindNever]
         public DateTime CreatedAt { get; set; }
     }
 }

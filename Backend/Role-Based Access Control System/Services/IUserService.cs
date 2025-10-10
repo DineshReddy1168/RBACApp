@@ -9,5 +9,7 @@ namespace Role_Based_Access_Control_System.Services
         Task<IEnumerable<User>> GetAll();
         Task<User> GetById(int id);
         Task AssignRole(int userId, string roleName);
+
+        IQueryable<User> Query();
     }
 }

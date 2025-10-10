@@ -88,5 +88,11 @@ namespace Role_Based_Access_Control_System.Services
             await _db.SaveChangesAsync();
         }
 
+        public IQueryable<User> Query()
+        {
+            return _db.Users.AsQueryable();
+        }
+
+
     }
 }

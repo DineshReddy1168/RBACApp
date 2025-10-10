@@ -151,7 +151,6 @@ body {
   border-radius: 4px;
 }
 
-
 .btn:hover {
   opacity: 0.9;
 }
@@ -258,14 +257,121 @@ body {
 
 .modal {
   background: white;
-  padding: 30px;
+  padding: 30px 25px;
   border-radius: 8px;
   width: 90%;
   max-width: 400px;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
   text-align: center;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .modal h3 {
-  margin-bottom: 20px;
+  margin-bottom: 0;
+  font-size: 1.5rem;
+  color: #333;
+}
+
+.modal .form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.modal .create-btn,
+.modal .delete-btn {
+  flex: 1;
+  padding: 12px 0;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 1rem;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.modal .delete-btn {
+  background-color: #d9534f;
+  color: white;
+}
+
+.modal .delete-btn:hover {
+  background-color: #c9302c;
+}
+
+.modal .create-btn {
+  background-color: #0275d8;
+  color: white;
+}
+
+.modal .create-btn:hover {
+  background-color: #025aa5;
+}
+
+.content-item {
+  border: 1px solid #ddd;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 6px;
+  background: #fafafa;
+  display: block;
+}
+
+.content-item p {
+  margin-bottom: 10px;
+}
+
+.content-item small {
+  color: #555;
+}
+
+/* Toast Notifications */
+.toast-container {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+}
+
+.toast {
+  padding: 12px 20px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.toast.success {
+  background-color: #4caf50; /* Green */
+}
+
+.toast.delete {
+  background-color: #f44336; /* Red for delete success */
+}
+
+.toast.error {
+  background-color: #f44336; /* Red for errors */
+}
+
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
 }

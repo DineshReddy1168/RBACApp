@@ -7,12 +7,12 @@ const AdminPage = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  
+
   const [roleModalOpen, setRoleModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [selectedNewRole, setSelectedNewRole] = useState('');
 
-  const allRoles = ["Admin", "Editor", "Viewer"];
+  const allRoles = ['Admin', 'Editor', 'Viewer'];
 
   useEffect(() => {
     if (hasRole('Admin')) {
@@ -23,21 +23,21 @@ const AdminPage = () => {
   }, [hasRole]);
 
   const fetchUsers = async () => {
-    setLoading(true);
     try {
+      setLoading(true);
       const resp = await axios.get(`${API_BASE_URL}/Users`);
-      setUsers(resp.data);
+      setUsers(resp.data.items || []);
     } catch (err) {
-      setError('Failed to fetch user list. Check Admin access.');
+      setError('Failed to fetch users.');
     } finally {
       setLoading(false);
     }
   };
 
-  const openRoleModal = (userId, currentRoles) => {
+  const openRoleModal = (userId) => {
     setSelectedUserId(userId);
     setRoleModalOpen(true);
-    setSelectedNewRole(''); 
+    setSelectedNewRole('');
   };
 
   const closeRoleModal = () => {
@@ -48,21 +48,20 @@ const AdminPage = () => {
 
   const handleAssignRole = async () => {
     if (!selectedNewRole) {
-      alert("Please pick a role");
+      alert('Please pick a role');
       return;
     }
+
     try {
       await axios.post(`${API_BASE_URL}/Users/${selectedUserId}/assign-role`, `"${selectedNewRole}"`, {
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
       });
 
-      fetchUsers();
+      await fetchUsers();
 
-      if (selectedUserId === currentUser.Id) {
-        const resp = await axios.get(`${API_BASE_URL}/Users/${currentUser.Id}`);
-        const updated = resp.data;
-        const newRoles = updated.roles; 
-        const newUserDto = { ...currentUser, roles: newRoles };
+      if (selectedUserId === currentUser.id) {
+        const updated = await axios.get(`${API_BASE_URL}/Users/${currentUser.id}`);
+        const newUserDto = { ...currentUser, roles: updated.data.roles };
         setUser(newUserDto);
         localStorage.setItem('user', JSON.stringify(newUserDto));
       }
@@ -70,28 +69,23 @@ const AdminPage = () => {
       closeRoleModal();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to assign role.');
-      console.error(err);
     }
   };
 
-  if (!hasRole('Admin')) {
-    return <h1>Access Denied: You must be an Admin.</h1>;
-  }
+  if (!hasRole('Admin')) return <h1>Access Denied</h1>;
   if (loading) return <div>Loading users...</div>;
   if (error) return <p className="error-message">{error}</p>;
 
   return (
     <div className="admin-container">
       <h2>Admin User Management</h2>
+
       <div className="user-list">
         {users.map(user => (
           <div key={user.id} className="user-card">
-            <h4>{user.username} (ID: {user.id})</h4>
+            <h4>{user.username}</h4>
             <p><strong>Roles:</strong> {user.roles.join(', ')}</p>
-            <button
-              onClick={() => openRoleModal(user.id, user.roles)}
-              className="create-btn"
-            >
+            <button className="create-btn" onClick={() => openRoleModal(user.id)}>
               Change Role
             </button>
           </div>
@@ -102,22 +96,15 @@ const AdminPage = () => {
         <div className="content-form-modal">
           <div className="content-form">
             <h3>Assign Role</h3>
-            <select
-              value={selectedNewRole}
-              onChange={(e) => setSelectedNewRole(e.target.value)}
-            >
-              <option value="">--Select Role--</option>
+            <select value={selectedNewRole} onChange={(e) => setSelectedNewRole(e.target.value)}>
+              <option value="">-- Select Role --</option>
               {allRoles.map(r => (
                 <option key={r} value={r}>{r}</option>
               ))}
             </select>
             <div className="form-actions">
-              <button onClick={handleAssignRole} className="create-btn">
-                Assign
-              </button>
-              <button onClick={closeRoleModal} className="delete-btn">
-                Cancel
-              </button>
+              <button className="create-btn" onClick={handleAssignRole}>Assign</button>
+              <button className="delete-btn" onClick={closeRoleModal}>Cancel</button>
             </div>
           </div>
         </div>

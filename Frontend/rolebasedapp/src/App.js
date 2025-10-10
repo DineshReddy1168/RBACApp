@@ -7,7 +7,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ContentPage from './pages/ContentPage';
 import AdminPage from './pages/AdminPage';
-import './App.css'; 
+import './App.css';
 
 function App() {
   return (
@@ -30,7 +30,6 @@ function App() {
             <Route element={<PrivateRoute allowedRoles={['Admin']} />}>
               <Route path="/admin" element={<AdminPage />} />
             </Route>
-            
           </Routes>
         </div>
       </AuthProvider>

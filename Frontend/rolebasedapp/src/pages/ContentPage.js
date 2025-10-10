@@ -11,22 +11,52 @@ const ContentPage = () => {
   const [body, setBody] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-
+  const [toastType, setToastType] = useState('success'); // 'success' or 'delete'
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteItemId, setDeleteItemId] = useState(null);
+
+  // Unified search and pagination
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const pageSize = 3;
 
   const isAdmin = user?.roles?.includes('Admin');
   const isEditor = user?.roles?.includes('Editor');
   const isViewer = user?.roles?.includes('Viewer');
 
+  const canCreate = isAdmin || isEditor;
+  const canEdit = isAdmin || isEditor;
+  const canDelete = isAdmin;
+
   useEffect(() => {
     fetchContent();
-  }, []);
+  }, [search, page]);
+
+  useEffect(() => {
+    if (success || error) {
+      const timer = setTimeout(() => {
+        setSuccess('');
+        setError('');
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [success, error]);
 
   const fetchContent = async () => {
     try {
-      const res = await axios.get(`${API_BASE_URL}/Content`);
-      setContentList(res.data);
+      setError('');
+      const res = await axios.get(`${API_BASE_URL}/Content/filter`, {
+        params: {
+          search,
+          page,
+          pageSize,
+        },
+      });
+
+      const { items, totalPages } = res.data;
+      setContentList(items);
+      setTotalPages(totalPages);
     } catch (err) {
       setError('Failed to load content.');
       console.error(err);
@@ -50,14 +80,15 @@ const ContentPage = () => {
         createdBy: user.username,
       });
 
+      setToastType('success');
       setSuccess('Content created successfully!');
       setTitle('');
       setBody('');
       setShowCreateForm(false);
+      setPage(1);
       fetchContent();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create content.');
-      console.error(err);
     }
   };
 
@@ -72,7 +103,6 @@ const ContentPage = () => {
 
   const handleUpdate = async (e) => {
     e.preventDefault();
-
     if (!title || !body) {
       setError('Please fill in all fields.');
       return;
@@ -82,18 +112,17 @@ const ContentPage = () => {
       await axios.put(`${API_BASE_URL}/Content/${editingId}`, {
         title,
         body,
-        createdBy: user.username, 
+        createdBy: user.username,
       });
 
       setEditingId(null);
       setTitle('');
       setBody('');
-      fetchContent();
+      setToastType('success');
       setSuccess('Content updated successfully!');
-      setError('');
+      fetchContent();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to update content.');
-      console.error('Update error:', err);
     }
   };
 
@@ -101,10 +130,10 @@ const ContentPage = () => {
     try {
       await axios.delete(`${API_BASE_URL}/Content/${id}`);
       fetchContent();
+      setToastType('delete'); // Set type to delete for red toast
       setSuccess('Content deleted successfully!');
     } catch (err) {
       setError('Delete failed');
-      console.error(err);
     }
   };
 
@@ -127,16 +156,33 @@ const ContentPage = () => {
     setShowCreateForm(false);
   };
 
-  const canCreate = isAdmin || isEditor;
-  const canEdit = isAdmin || isEditor;
-  const canDelete = isAdmin;
-
   return (
     <div className="content-container">
       <h2>Content</h2>
 
-      {error && <p className="error-message">{error}</p>}
-      {success && <p className="success-message">{success}</p>}
+      {/* Toast Container */}
+      <div className="toast-container">
+        {success && (
+          <div className={`toast ${toastType === 'delete' ? 'delete' : 'success'}`}>
+            {success}
+          </div>
+        )}
+        {error && <div className="toast error">{error}</div>}
+      </div>
+
+      {/* Unified Search Box */}
+      <div style={{ marginBottom: '15px' }}>
+        <input
+          type="text"
+          placeholder="Search by title or creator..."
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          style={{ padding: '8px', width: '300px' }}
+        />
+      </div>
 
       {!showCreateForm && editingId === null && canCreate && (
         <button className="create-btn" onClick={() => setShowCreateForm(true)}>
@@ -161,7 +207,6 @@ const ContentPage = () => {
               onChange={(e) => setBody(e.target.value)}
               required
             />
-
             <div className="form-actions">
               <button type="submit">Submit</button>
               <button type="button" onClick={handleCancel}>
@@ -174,7 +219,7 @@ const ContentPage = () => {
 
       <div className="content-list">
         {contentList.length === 0 ? (
-          <p>No content available yet.</p>
+          <p>No content available.</p>
         ) : (
           contentList.map((item) => (
             <div key={item.id} className="content-item">
@@ -200,14 +245,13 @@ const ContentPage = () => {
                 </form>
               ) : (
                 <>
-                  <div>
-                    <h4>{item.title}</h4>
-                    <p>{item.body}</p>
+                  <h4>{item.title}</h4>
+                  <p>{item.body}</p>
+                  <div style={{ marginTop: '8px', marginBottom: '10px' }}>
                     <small>
-                      Created by: <b>{item.createdBy}</b>
+                      Created by: <strong>{item.createdBy}</strong>
                     </small>
                   </div>
-
                   {(canEdit || canDelete) && (
                     <div style={{ display: 'flex', gap: '10px' }}>
                       {canEdit && (
@@ -229,11 +273,25 @@ const ContentPage = () => {
         )}
       </div>
 
+      {/* Pagination */}
+      <div style={{ marginTop: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <button disabled={page <= 1} onClick={() => setPage(page - 1)}>
+          Prev
+        </button>
+        <span>
+          Page {page} of {totalPages}
+        </span>
+        <button disabled={page >= totalPages} onClick={() => setPage(page + 1)}>
+          Next
+        </button>
+      </div>
+
+      {/* Delete Modal */}
       {showDeleteModal && (
         <div className="modal-overlay">
           <div className="modal">
-            <h3>Are you sure you want to delete this content?</h3>
-            <div className="form-actions" style={{ justifyContent: 'center', gap: '15px' }}>
+            <h3>Confirm Deletion</h3>
+            <div className="form-actions">
               <button
                 className="delete-btn"
                 onClick={() => {
