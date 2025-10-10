@@ -11,7 +11,8 @@ A **Role-Based Access Control (RBAC)** application featuring a **React frontend*
   - **Editor**: Can view, create, and edit content
   - **Admin**: Full access, including user management and content deletion
 - **User Management** with role assignment
-
+- **New Features**
+    - Added Search and Pagination functionality
 ---
 
 ## Technologies Used
