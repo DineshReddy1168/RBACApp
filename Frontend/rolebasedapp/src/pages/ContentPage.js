@@ -11,11 +11,11 @@ const ContentPage = () => {
   const [body, setBody] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [toastType, setToastType] = useState('success'); // 'success' or 'delete'
+  const [toastType, setToastType] = useState('success'); 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteItemId, setDeleteItemId] = useState(null);
 
-  // Unified search and pagination
+  // search and pagination
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -23,7 +23,6 @@ const ContentPage = () => {
 
   const isAdmin = user?.roles?.includes('Admin');
   const isEditor = user?.roles?.includes('Editor');
-  const isViewer = user?.roles?.includes('Viewer');
 
   const canCreate = isAdmin || isEditor;
   const canEdit = isAdmin || isEditor;
@@ -31,7 +30,7 @@ const ContentPage = () => {
 
   useEffect(() => {
     fetchContent();
-  }, [search, page]);
+  }, [search, page, pageSize]);
 
   useEffect(() => {
     if (success || error) {
@@ -130,7 +129,7 @@ const ContentPage = () => {
     try {
       await axios.delete(`${API_BASE_URL}/Content/${id}`);
       fetchContent();
-      setToastType('delete'); // Set type to delete for red toast
+      setToastType('delete'); 
       setSuccess('Content deleted successfully!');
     } catch (err) {
       setError('Delete failed');
@@ -160,7 +159,6 @@ const ContentPage = () => {
     <div className="content-container">
       <h2>Content</h2>
 
-      {/* Toast Container */}
       <div className="toast-container">
         {success && (
           <div className={`toast ${toastType === 'delete' ? 'delete' : 'success'}`}>
@@ -170,7 +168,6 @@ const ContentPage = () => {
         {error && <div className="toast error">{error}</div>}
       </div>
 
-      {/* Unified Search Box */}
       <div style={{ marginBottom: '15px' }}>
         <input
           type="text"
