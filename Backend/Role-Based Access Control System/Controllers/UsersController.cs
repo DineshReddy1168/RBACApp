@@ -19,24 +19,49 @@ namespace Role_Based_Access_Control_System.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll([FromQuery] string? search, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> GetAll(
+    [FromQuery] string? search,
+    [FromQuery] string? role,
+    [FromQuery] int page = 1,
+    [FromQuery] int pageSize = 10)
         {
             if (page <= 0) page = 1;
             if (pageSize <= 0 || pageSize > 100) pageSize = 10;
 
-            var query = _userService.Query();
+            var query = _userService.Query()
+                .Include(u => u.UserRoles)
+                    .ThenInclude(ur => ur.Role)
+                .AsQueryable();
 
+            // Filter by search: either username contains OR user ID matches
             if (!string.IsNullOrWhiteSpace(search))
             {
                 search = search.ToLower();
-                query = query.Where(u => u.Username.ToLower().Contains(search));
+
+                // Try parse search as int for userId
+                bool isUserId = int.TryParse(search, out int userId);
+
+                if (isUserId)
+                {
+                    // Search user by Id or username contains
+                    query = query.Where(u => u.Id == userId || u.Username.ToLower().Contains(search));
+                }
+                else
+                {
+                    query = query.Where(u => u.Username.ToLower().Contains(search));
+                }
+            }
+
+            // Filter by role name (exact match)
+            if (!string.IsNullOrWhiteSpace(role))
+            {
+                role = role.ToLower();
+                query = query.Where(u => u.UserRoles.Any(ur => ur.Role.Name.ToLower() == role));
             }
 
             var totalUsers = await query.CountAsync();
 
             var users = await query
-                .Include(u => u.UserRoles)
-                    .ThenInclude(ur => ur.Role)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
@@ -57,6 +82,7 @@ namespace Role_Based_Access_Control_System.Controllers
                 items = userDtos
             });
         }
+
 
         [HttpPost("{userId}/assign-role")]
         public async Task<IActionResult> AssignRole(int userId, [FromBody] string roleName)
