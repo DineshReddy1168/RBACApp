@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 
@@ -28,21 +28,7 @@ const ContentPage = () => {
   const canEdit = isAdmin || isEditor;
   const canDelete = isAdmin;
 
-  useEffect(() => {
-    fetchContent();
-  }, [search, page, pageSize]);
-
-  useEffect(() => {
-    if (success || error) {
-      const timer = setTimeout(() => {
-        setSuccess('');
-        setError('');
-      }, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [success, error]);
-
-  const fetchContent = async () => {
+  const fetchContent = useCallback(async () => {
     try {
       setError('');
       const res = await axios.get(`${API_BASE_URL}/Content/filter`, {
@@ -60,7 +46,21 @@ const ContentPage = () => {
       setError('Failed to load content.');
       console.error(err);
     }
-  };
+  }, [search, page, pageSize, API_BASE_URL]);
+
+  useEffect(() => {
+    fetchContent();
+  }, [fetchContent]);
+
+  useEffect(() => {
+    if (success || error) {
+      const timer = setTimeout(() => {
+        setSuccess('');
+        setError('');
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [success, error]);
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -262,7 +262,7 @@ const ContentPage = () => {
                         </button>
                       )}
                     </div>
-                  )}
+                  )}  
                 </>
               )}
             </div>
