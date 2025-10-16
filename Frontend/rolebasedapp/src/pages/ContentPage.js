@@ -6,7 +6,7 @@ const ContentPage = () => {
   const { API_BASE_URL, user } = useAuth();
   const [contentList, setContentList] = useState([]);
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [editingId, setEditingId] = useState(null);
+  const [id, setEditingId] = useState(null);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [error, setError] = useState('');
@@ -108,7 +108,8 @@ const ContentPage = () => {
     }
 
     try {
-      await axios.put(`${API_BASE_URL}/Content/${editingId}`, {
+      await axios.put(`${API_BASE_URL}/Content`, {
+        id,
         title,
         body,
         createdBy: user.username,
@@ -181,7 +182,7 @@ const ContentPage = () => {
         />
       </div>
 
-      {!showCreateForm && editingId === null && canCreate && (
+      {!showCreateForm && id === null && canCreate && (
         <button className="create-btn" onClick={() => setShowCreateForm(true)}>
           Create Content
         </button>
@@ -220,7 +221,7 @@ const ContentPage = () => {
         ) : (
           contentList.map((item) => (
             <div key={item.id} className="content-item">
-              {editingId === item.id ? (
+              {id === item.id ? (
                 <form onSubmit={handleUpdate} className="content-form">
                   <input
                     type="text"

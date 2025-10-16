@@ -17,7 +17,7 @@ const AdminPage = () => {
   const [selectedRole, setSelectedRole] = useState(''); 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-
+  
   const allRoles = ['', 'Admin', 'Editor', 'Viewer']; 
 
   const fetchUsers = useCallback(
@@ -25,7 +25,7 @@ const AdminPage = () => {
       try {
         setError('');
 
-        const params = {
+        const params = {  
           search: searchTerm || undefined,
           role: roleFilter || undefined,
           page: pageNumber || 1,
@@ -33,7 +33,7 @@ const AdminPage = () => {
         };
 
         const resp = await axios.get(`${API_BASE_URL}/Users`, { params });
-
+        
         setUsers(resp.data.items || []);
         setTotalPages(resp.data.totalPages || 1);
       } catch (err) {
