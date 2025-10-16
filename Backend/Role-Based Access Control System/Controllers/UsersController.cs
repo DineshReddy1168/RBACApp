@@ -20,10 +20,10 @@ namespace Role_Based_Access_Control_System.Controllers
 
         [HttpGet]
         public async Task<IActionResult> GetAll(
-    [FromQuery] string? search,
-    [FromQuery] string? role,
-    [FromQuery] int page = 1,
-    [FromQuery] int pageSize = 10)
+            [FromQuery] string? search,
+            [FromQuery] string? role,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 10)
         {
             if (page <= 0) page = 1;
             if (pageSize <= 0 || pageSize > 100) pageSize = 10;
@@ -52,7 +52,7 @@ namespace Role_Based_Access_Control_System.Controllers
                 }
             }
 
-            // Filter by role name (exact match)
+            // Filter by role name
             if (!string.IsNullOrWhiteSpace(role))
             {
                 role = role.ToLower();

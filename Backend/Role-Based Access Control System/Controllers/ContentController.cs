@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Role_Based_Access_Control_System.Data;
 using Role_Based_Access_Control_System.DTOS;
 using Role_Based_Access_Control_System.Models;
+using Role_Based_Access_Control_System.Services;
 using System.Security.Claims;
 
 namespace Role_Based_Access_Control_System.Controllers
@@ -13,60 +14,35 @@ namespace Role_Based_Access_Control_System.Controllers
     public class ContentController : ControllerBase
     {
         private readonly ApplicationDbContext _db;
+        private readonly IContentService _contentService;
 
-        public ContentController(ApplicationDbContext db)
+
+        public ContentController(ApplicationDbContext db, IContentService contentService)
         {
             _db = db;
+            _contentService = contentService;
         }
 
         [HttpGet("filter")]
         [Authorize]
         public async Task<IActionResult> Filter([FromQuery] ContentFilterRequest filter)
         {
-            var query = _db.ContentItems.AsQueryable();
-
-            if (!string.IsNullOrWhiteSpace(filter.Search))
-            {
-                string searchLower = filter.Search.ToLower();
-                query = query.Where(c =>
-                    c.Title.ToLower().Contains(searchLower) ||
-                    c.CreatedBy.ToLower().Contains(searchLower));
-            }
-
-            if (filter.FromDate.HasValue)
-            {
-                query = query.Where(c => c.CreatedAt >= filter.FromDate.Value);
-            }
-
-            if (filter.ToDate.HasValue)
-            {
-                query = query.Where(c => c.CreatedAt <= filter.ToDate.Value);
-            }
-
-            var total = await query.CountAsync();
-
-            var items = await query
-                .OrderByDescending(c => c.CreatedAt)
-                .Skip((filter.Page - 1) * filter.PageSize)
-                .Take(filter.PageSize)
-                .ToListAsync();
+            var items = await _contentService.Filter(filter);
 
             return Ok(new
             {
                 items,
                 page = filter.Page,
                 pageSize = filter.PageSize,
-                totalPages = (int)Math.Ceiling(total / (double)filter.PageSize),
-                totalItems = total
+                totalPages = (int)Math.Ceiling(filter.total / (double)filter.PageSize),
+                totalItems = filter.total
             });
         }
-
-        // You can optionally remove or keep the old GetAll, Get, Create, Update, Delete methods
         [HttpGet]
         [Authorize]
         public async Task<IActionResult> GetAll()
         {
-            var all = await _db.ContentItems.ToListAsync();
+            var all = await _contentService.GetAll();
             return Ok(all);
         }
 
@@ -74,7 +50,7 @@ namespace Role_Based_Access_Control_System.Controllers
         [Authorize]
         public async Task<IActionResult> Get(int id)
         {
-            var item = await _db.ContentItems.FindAsync(id);
+            var item = await _contentService.Get(id);
             if (item == null) return NotFound();
             return Ok(item);
         }
@@ -95,22 +71,17 @@ namespace Role_Based_Access_Control_System.Controllers
             {
                 return BadRequest(ModelState);
             }
-            _db.ContentItems.Add(item);
-            await _db.SaveChangesAsync();
-            return Ok(item);
+            
+            var itemDto = await _contentService.Create(item);
+            return Ok(itemDto);
         }
 
-        [HttpPut("{id}")]
+        [HttpPut]
         [Authorize(Roles = "Admin,Editor")]
-        public async Task<IActionResult> Update(int id, [FromBody] ContentItem updated)
+        public async Task<IActionResult> Update([FromBody] ContentItem updated)
         {
-            var item = await _db.ContentItems.FindAsync(id);
+            var item = await _contentService.Update(updated);
             if (item == null) return NotFound();
-
-            item.Title = updated.Title;
-            item.Body = updated.Body;
-
-            await _db.SaveChangesAsync();
             return Ok(item);
         }
 
@@ -118,10 +89,7 @@ namespace Role_Based_Access_Control_System.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
-            var item = await _db.ContentItems.FindAsync(id);
-            if (item == null) return NotFound();
-            _db.ContentItems.Remove(item);
-            await _db.SaveChangesAsync();
+            var item = await _contentService.Delete(id);
             return Ok();
         }
     }

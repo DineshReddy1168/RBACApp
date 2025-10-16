@@ -346,15 +346,15 @@ body {
 }
 
 .toast.success {
-  background-color: #4caf50; /* Green */
+  background-color: #4caf50; 
 }
 
 .toast.delete {
-  background-color: #f44336; /* Red for delete success */
+  background-color: #4caf50; 
 }
 
 .toast.error {
-  background-color: #f44336; /* Red for errors */
+  background-color: #f44336; 
 }
 
 

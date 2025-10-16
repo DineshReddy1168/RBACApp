@@ -1,96 +1,45 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Role_Based_Access_Control_System.Data;
-using Role_Based_Access_Control_System.Models;
+﻿using Role_Based_Access_Control_System.Models;
+using Role_Based_Access_Control_System.Repositories;
 
 namespace Role_Based_Access_Control_System.Services
 {
     public class UserService : IUserService
     {
-        private readonly ApplicationDbContext _db;
-        private readonly IPasswordHasher<User> _passwordHasher;
+        private readonly IUserRepository _userRepository;
 
-        public UserService(ApplicationDbContext db, IPasswordHasher<User> passwordHasher)
+        public UserService(IUserRepository userRepository)
         {
-            _db = db;
-            _passwordHasher = passwordHasher;
+            _userRepository = userRepository;
         }
 
         public async Task<User> Authenticate(string username, string password)
         {
-            var user = await _db.Users
-                .Include(u => u.UserRoles)
-                .ThenInclude(ur => ur.Role)
-                .FirstOrDefaultAsync(u => u.Username == username);
-
-            if (user == null) return null;
-
-            var verification = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password);
-            if (verification == PasswordVerificationResult.Failed)
-                return null;
-
-            return user;
+            return await _userRepository.Authenticate(username,password);
         }
 
         public async Task<User> Register(string username, string password, string roleName)
         {
-            if (await _db.Users.AnyAsync(u => u.Username == username))
-                throw new Exception("Username already taken");
-
-            var user = new User { Username = username };
-            user.PasswordHash = _passwordHasher.HashPassword(user, password);
-
-            _db.Users.Add(user);
-            await _db.SaveChangesAsync();
-
-            // assign role
-            await AssignRole(user.Id, roleName);
-            return user;
+            return await _userRepository.Register(username, password, roleName);
         }
 
         public async Task<IEnumerable<User>> GetAll()
         {
-            return await _db.Users
-                .Include(u => u.UserRoles)
-                .ThenInclude(ur => ur.Role)
-                .ToListAsync();
+            return await _userRepository.GetAll();
         }
 
         public async Task<User> GetById(int id)
         {
-            return await _db.Users
-                .Include(u => u.UserRoles)
-                .ThenInclude(ur => ur.Role)
-                .FirstOrDefaultAsync(u => u.Id == id);
+            return await _userRepository.GetById(id);
         }
 
         public async Task AssignRole(int userId, string roleName)
         {
-            var user = await _db.Users
-                .Include(u => u.UserRoles)
-                .FirstOrDefaultAsync(u => u.Id == userId);
-
-            if (user == null)
-                throw new Exception("User not found");
-
-            var role = await _db.Roles.FirstOrDefaultAsync(r => r.Name == roleName);
-            if (role == null)
-                throw new Exception("Role not found");
-
-            user.UserRoles.Clear();
-
-            user.UserRoles.Add(new UserRole
-            {
-                UserId = userId,
-                RoleId = role.Id
-            });
-
-            await _db.SaveChangesAsync();
+            await _userRepository.AssignRole(userId, roleName);
         }
 
         public IQueryable<User> Query()
         {
-            return _db.Users.AsQueryable();
+            return _userRepository.Query();
         }
 
 
